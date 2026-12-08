@@ -103,7 +103,6 @@ def query_cassi(
 
         payload["conditions"].append({"ingestCompletionDate": ingestion_date_range})
 
-
     if filetype is not None:
         payload["conditions"].append({"fileType": filetype})
 
