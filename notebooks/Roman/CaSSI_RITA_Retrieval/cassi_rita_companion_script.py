@@ -10,8 +10,6 @@ import os
 from pathlib import Path
 import time
 from datetime import datetime
-import sys
-import argparse
 import warnings
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Lock
@@ -31,9 +29,11 @@ RESULT_LIMIT = 100
 # -------------------------------------------------------------
 # URL UTILITIES
 
+
 def get_cassi_rita_search_url(datagroup, provenance):
     """Get CaSSI search URL"""
     return f"https://mast.stsci.edu/cassi/api/v0.1/{datagroup}/search/{provenance}"
+
 
 CASSI_URL_DOWNLOAD = f"https://mast.stsci.edu/cassi/api/v0.1/{DATAGROUP}/retrieve_product"
 
@@ -77,9 +77,8 @@ class DownloadTracker:
             elapsed = time.time() - self.start_time
             rate = self.completed / elapsed if elapsed > 0 else 0
             print(f"Progress: {self.completed}/{self.total_files} completed, "
-                f"{self.failed} failed | {rate:.2f} files/sec | "
-                f"Elapsed: {elapsed:.1f}s")
-
+                  f"{self.failed} failed | {rate:.2f} files/sec | "
+                  f"Elapsed: {elapsed:.1f}s")
 
 
 def download_cassi_file(
@@ -312,7 +311,6 @@ def download_cassi_files(
             )
             print("=" * 80)
 
-
         # Use ThreadPoolExecutor for parallel downloads
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             # Submit all download tasks
@@ -381,7 +379,6 @@ def download_cassi_files(
         else:
             total_time = time.time() - start_time
 
-
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", category=RuntimeWarning)
             avg_rate = np.nanmean(successful['rate_mbps'])
@@ -414,7 +411,7 @@ def download_cassi_files(
 # -------------------------------------------------------------
 # RITA QUERY & DOWNLOAD FUNCTIONS
 
-def _ensure_datetime(date, hms_tuple=(0,0,0)):
+def _ensure_datetime(date, hms_tuple=(0, 0, 0)):
     if date is None:
         return date
     if 'T' in date:
@@ -434,11 +431,11 @@ def _get_exposure_start_time_constr(
 
     earliest = _ensure_datetime(
         earliest_exposure_start_time,
-        hms_tuple=(0,0,0)
+        hms_tuple=(0, 0, 0)
     )
     latest = _ensure_datetime(
         latest_exposure_start_time,
-        hms_tuple=(23,59,59)
+        hms_tuple=(23, 59, 59)
     )
 
     if (not earliest) & (not latest):
@@ -582,6 +579,7 @@ def query_cassi_general(
             print(f"Use offset={offset + limit} to get next batch")
 
     return df
+
 
 def _prep_conditions_value(value):
     """Prepare conditions value. If string, pass as-is.
@@ -767,7 +765,3 @@ def query_cassi_rita(
         results = flatten_cassi_rita_dataframe(results)
 
     return results
-
-
-
-

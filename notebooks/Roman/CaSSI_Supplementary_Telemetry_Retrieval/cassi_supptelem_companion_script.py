@@ -2,14 +2,10 @@
 CaSSI Supplementary & Telemetry programmatic 
 file access & download scripts
 """
-import os
 from pathlib import Path
 from datetime import datetime
-import sys
-import argparse
 import requests
 
-import numpy as np
 from pandas import DataFrame
 
 
@@ -18,7 +14,8 @@ CASSI_URL_DOWNLOAD = "https://mast.stsci.edu/cassi/api/v0.1/roman/retrieve_produ
 TIMEOUT = 30 # seconds
 RESULT_LIMIT = 50000
 
-def _ensure_datetime(date, hms_tuple=(0,0,0)):
+
+def _ensure_datetime(date, hms_tuple=(0, 0, 0)):
     if date is None:
         return date
     if 'T' in date:
@@ -27,6 +24,7 @@ def _ensure_datetime(date, hms_tuple=(0,0,0)):
     dt = datetime.fromisoformat(date)
     dt2 = datetime(dt.year, dt.month, dt.day, *hms_tuple)
     return dt2.strftime("%Y-%m-%dT%H:%M:%S")
+
 
 def query_cassi(
     ingestion_start_date=None,
@@ -145,7 +143,8 @@ def query_cassi(
 def download_cassi_files(
     results=None,
     folder="cassi-data",
-    token=None):
+    token=None
+):
     """
     Download files to directory
     
@@ -194,4 +193,3 @@ def download_cassi_files(
             status = 1
 
     return status
-

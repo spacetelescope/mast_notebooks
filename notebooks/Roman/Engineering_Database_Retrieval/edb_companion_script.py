@@ -2,7 +2,6 @@
 This file includes helper functions to connect to the Roman EDB web service and retrieve the data files.
 """
 
-import os
 import urllib.error
 import urllib.request
 from datetime import datetime
