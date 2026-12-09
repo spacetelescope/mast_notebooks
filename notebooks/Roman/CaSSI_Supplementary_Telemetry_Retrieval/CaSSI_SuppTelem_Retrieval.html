@@ -746,8 +746,6 @@
 <h2>Introduction<a class="headerlink" href="#introduction" title="Link to this heading">#</a></h2>
 <p>This tutorial demonstrates how to retrieve Roman Supplementary &amp; Telemetry data and use it in the context of a Python session.</p>
 <p>The <a class="reference external" href="https://outerspace.stsci.edu/spaces/MASTDOCS/pages/333677656/Roman+Supplemental+Products">Roman Supplemental Products</a> chapter in MAST’s Calibration and Supplemental Search Interface (CaSSI) manual describes how to access these supplementary &amp; telemetry data available from MAST through the Calibration and Supplemental Search Interface (CaSSI). These data may be searched by ingestion date, file type, or filename.</p>
-<p>gives an overview of key Roman</p>
-<p>tutorial in the Roman Pre-Launch documentation (restricted access pre-launch) describes how to access these supplementary &amp; telemetry data available from MAST through the Calibration and Supplemental Search Interface (CaSSI). These data may be searched by ingestion date, file type, or filename.</p>
 <p>The supplementary and telemetry data available from CaSSI covers a variety of data products (including Level 0 products for WFI/CGI, housekeeping ancillary telemetry data, observatory predicted/observed ephemeris, and message logs; see the <a class="reference external" href="https://outerspace.stsci.edu/spaces/MASTDOCS/pages/333677656/Roman+Supplemental+Products">Roman Supplemental Products</a> page for a complete list of product types).</p>
 <p>Because of the variety of data products, this tutorial focuses on demonstrating how to query CaSSI to perform metadata searchs and download data; demonstrations of how to work with the retrieved data are beyond the scope of this tutorial.</p>
 <div class="alert alert-info" style="color:black; border-color:teal;">
@@ -783,7 +781,7 @@ Before we get started, please ensure that:
         <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
             <span class="s2">"*** MAST token not found! ****</span><span class="se">\n</span><span class="s2">"</span>
             <span class="s2">"*** CaSSI supplementary and telemetry "</span>
-            <span class="s2">"searches and downloads in this turorial will NOT run, "</span>
+            <span class="s2">"searches and downloads in this tutorial will NOT run,</span><span class="se">\n</span><span class="s2">"</span>
             <span class="s2">"as both require authorization. ***"</span>
         <span class="p">)</span>
         <span class="c1"># print the warning message, highlighted in red</span>
@@ -793,7 +791,8 @@ Before we get started, please ensure that:
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>*** MAST token not found! ****
-*** CaSSI supplementary and telemetry searches and downloads in this turorial will NOT run, as both require authorization. ***
+*** CaSSI supplementary and telemetry searches and downloads in this tutorial will NOT run,
+as both require authorization. ***
 </pre></div>
 </div>
 </div>
@@ -801,16 +800,13 @@ Before we get started, please ensure that:
 </section>
 <section id="querying-cassi">
 <h2>Querying CaSSI<a class="headerlink" href="#querying-cassi" title="Link to this heading">#</a></h2>
-<p>To begin, we will query CaSSI to find files matching specific search criteria.</p>
-<p>Available search criteria include the ingestion start and end date, the file type, and the file name.</p>
+<p>To begin, we will query CaSSI to find files matching specific search criteria. Available search criteria include the ingestion start and end date, the file type, and the file name.</p>
 <section id="querying-with-start-end-times">
 <h3>Querying with start &amp; end times<a class="headerlink" href="#querying-with-start-end-times" title="Link to this heading">#</a></h3>
 <section id="ingestion-time">
 <h4>Ingestion time<a class="headerlink" href="#ingestion-time" title="Link to this heading">#</a></h4>
-<p>Using the above helper function <code class="docutils literal notranslate"><span class="pre">query_cassi()</span></code>, we will start by searching for all supplementary &amp; telemetry data ingested during a specified time frame.</p>
-<p>The start and end ingestion times are in UTC, and must be specified in <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD[THH:DD:SS]</span></code> format, with <strong>T</strong> as a literal cheracter.</p>
-<p>Here, we will select start and end ingestion times of 00:00:00 on 2026 Oct 31 to 23:59:59 on 2026 Oct 31.</p>
-<p>This query is constructed and executed as follows:</p>
+<p>Using the above helper function <code class="docutils literal notranslate"><span class="pre">query_cassi()</span></code>, we will start by searching for all supplementary &amp; telemetry data ingested during a specified time frame. The start and end ingestion times are in UTC, and must be specified in <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD[THH:DD:SS]</span></code> format, with <strong>T</strong> as a literal cheracter.</p>
+<p>Here, we will select start and end ingestion times of 00:00:00 on 2026 Oct 31 to 23:59:59 on 2026 Oct 31. This query is constructed and executed as follows:</p>
 <p><em>(Note here we explicitly provide the time in both, as omitting the time signature defaults to <code class="docutils literal notranslate"><span class="pre">00:00:00</span></code>.)</em></p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -836,10 +832,8 @@ Before we get started, please ensure that:
 </section>
 <section id="exposure-time">
 <h4>Exposure time<a class="headerlink" href="#exposure-time" title="Link to this heading">#</a></h4>
-<p>Some supplementary &amp; telementry products also have exposure start and end times, which can be used to filter search results.</p>
-<p>Exposure times are also in UTC, and must be specified in <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD[THH:DD:SS]</span></code> format, with <strong>T</strong> as a literal cheracter.</p>
-<p>Here, we will select start and end exposure times of 17:00:00 on 2026 Oct 31 to 17:59:59 on 2026 Oct 31.</p>
-<p>This query is constructed and executed as follows:</p>
+<p>Some supplementary &amp; telementry products also have exposure start and end times, which can be used to filter search results. Exposure times are also in UTC, and must be specified in <code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD[THH:DD:SS]</span></code> format, with <strong>T</strong> as a literal cheracter.</p>
+<p>Here, we will select start and end exposure times of 17:00:00 on 2026 Oct 31 to 17:59:59 on 2026 Oct 31. This query is constructed and executed as follows:</p>
 <p><em>(Note here we explicitly provide the time in both, as omitting the time signature defaults to <code class="docutils literal notranslate"><span class="pre">00:00:00</span></code>.)</em></p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -975,8 +969,8 @@ but now restricting the filetypes to only include Science WFI/CGI Level 0 files.
 </section>
 <section id="about-this-notebook">
 <h2>About this Notebook<a class="headerlink" href="#about-this-notebook" title="Link to this heading">#</a></h2>
-<p><strong>Author(s):</strong> Sedona Price and Zach Claytor, loosely adapted from the <a class="reference external" href="https://spacetelescope.github.io/mast_notebooks/notebooks/JWST/Engineering_Database_Retreival/EDB_Retrieval.html">JWST EDB retrieval notebook</a> by MAST staff (chiefly Dick Shaw, Peter Forshay, and Bernie Shiao, with additional editing by Thomas Dutkiewicz). <br>
-<strong>Keyword(s):</strong> Roman</p>
+<p><strong>Authors:</strong> Sedona Price and Zach Claytor, loosely adapted from the <a class="reference external" href="https://spacetelescope.github.io/mast_notebooks/notebooks/JWST/Engineering_Database_Retreival/EDB_Retrieval.html">JWST EDB retrieval notebook</a> by MAST staff <br>
+<strong>Keyword:</strong> Roman</p>
 <hr class="docutils" />
 <a class="reference internal image-reference" href="https://raw.githubusercontent.com/spacetelescope/style-guides/master/guides/images/stsci-logo.png"><img alt="Space Telescope Logo" src="https://raw.githubusercontent.com/spacetelescope/style-guides/master/guides/images/stsci-logo.png" style="width: 200px;" />
 </a>
