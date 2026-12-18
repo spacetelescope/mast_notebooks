@@ -2,11 +2,11 @@ name: Deploy MAST notebooks to Fornax branch
 
 on:
   push:
-    branches: [ main, fornax-manifest ]
+    branches: [aas-249-fornax] # main # temporarily remove main to avoid overwriting AAS-249.
   workflow_dispatch:
 
 env:
-  JDAVIZ_SKIP_DISPLAY: "true"  # prevents nbval timeouts with jdaviz in sidecar
+  JDAVIZ_SKIP_DISPLAY: "true" # prevents nbval timeouts with jdaviz in sidecar
 
 jobs:
   deploy_notebooks:
@@ -15,12 +15,12 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: '3.13'
+          python-version: "3.13"
 
       - name: Install dependencies
         run: pip install pyaml
