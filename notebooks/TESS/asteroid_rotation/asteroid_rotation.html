@@ -714,7 +714,14 @@
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#finding-the-rotation-period-from-periodogram">Finding the Rotation Period from Periodogram</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercises">Exercises</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercises">Exercises</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#confirm-that-the-first-light-curve-in-our-hdulist-should-be-truncated-after-cadence-number-293">1. Confirm that the first light curve in our hdulist should be truncated after cadence number 293.</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#confirm-that-using-a-remove-outlier-cutoff-of-sigma-upper-2-did-not-affect-the-other-cadences-of-the-light-curve-for-the-second-sector">2. Confirm that using a <code class="docutils literal notranslate"><span class="pre">remove_outlier</span></code> cutoff of <code class="docutils literal notranslate"><span class="pre">sigma_upper=2</span></code> did not affect the other cadences of the light curve for the second sector.</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#determine-if-the-rotation-period-returned-by-lightkurve-is-different-when-using-only-one-sector-s-light-curve-at-a-time">3. Determine if the rotation period returned by <code class="docutils literal notranslate"><span class="pre">lightkurve</span></code> is different when using only one sector’s light curve at a time.</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#try-recreating-the-procedure-above-to-find-the-rotation-period-for-a-fainter-higher-magnitude-small-body-from-pal-et-al-2020-such-as-hippodamia">4. Try recreating the procedure above to find the rotation period for a fainter (higher magnitude) small body from Pál et al. 2020 such as Hippodamia.</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#use-astroquery-s-minor-planet-center-queries-mpc-get-ephemeris-feature-to-investigate-why-the-median-flux-for-the-first-sector-s-observations-is-lower-than-for-the-second-sector-s-observations">5. Use astroquery’s Minor Planet Center Queries (MPC) <code class="docutils literal notranslate"><span class="pre">get_ephemeris</span></code> feature to investigate why the median flux for the first sector’s observations is lower than for the second sector’s observations.</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#citations">Citations</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#about-this-notebook">About this Notebook</a></li>
 </ul>
@@ -790,8 +797,6 @@
 <section id="imports">
 <h2>Imports<a class="headerlink" href="#imports" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">astropy.io</span> <span class="pre">fits</span></code> for acccessing FITS files</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">astropy.table</span> <span class="pre">Table</span></code> for creating tidy tables of the data</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">numpy</span></code> to handle array functions</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">matplotlib.pyplot</span></code> for plotting data</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">astroquery.mast</span> <span class="pre">Tesscut</span></code> will create a cutout of the TESS data from the MAST Archive</p></li>
@@ -799,14 +804,11 @@
 </ul>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">astropy.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">fits</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">astropy.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">astropy.units</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">u</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">astropy.units</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">u</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">astroquery.mast</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tesscut</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">astropy.visualization</span><span class="w"> </span><span class="kn">import</span> <span class="n">time_support</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">lightkurve</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">lk</span>
 
 <span class="o">%</span><span class="k">matplotlib</span> inline
@@ -858,7 +860,7 @@ tess-s0023-1-1     23      1   1
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">hdulist</span> <span class="o">=</span> <span class="n">Tesscut</span><span class="o">.</span><span class="n">get_cutouts</span><span class="p">(</span><span class="n">objectname</span><span class="o">=</span><span class="n">objname</span><span class="p">,</span> <span class="n">moving_target</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'Length of hdulist ='</span><span class="p">,</span><span class="nb">len</span><span class="p">(</span><span class="n">hdulist</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Length of hdulist ='</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">hdulist</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -904,10 +906,10 @@ No.    Name      Ver    Type      Cards   Dimensions   Format
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;matplotlib.image.AxesImage at 0x7f42fba2f620&gt;
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;matplotlib.image.AxesImage at 0x7f9890134830&gt;
 </pre></div>
 </div>
-<img alt="../../../_images/47c0373f9e9b3e39ba95b8cd40317a7b400f0da4ef92aa6a4437897130a96c2a.png" src="../../../_images/47c0373f9e9b3e39ba95b8cd40317a7b400f0da4ef92aa6a4437897130a96c2a.png" />
+<img alt="../../../_images/0af38f7acd7f79f78b6ad19a50fae7b839e2f767535bc6efef2b3bd555da6e3b.png" src="../../../_images/0af38f7acd7f79f78b6ad19a50fae7b839e2f767535bc6efef2b3bd555da6e3b.png" />
 </div>
 </div>
 <p>It appears that for this sector Eleonora is partially outside of the sector during the course of the observations.</p>
@@ -932,9 +934,9 @@ No.    Name      Ver    Type      Cards   Dimensions   Format
     name = 'FLUX_BKG'; format = '100E'; unit = 'e-/s'; disp = 'E14.7'; dim = '(10,10)'
     name = 'FLUX_BKG_ERR'; format = '100E'; unit = 'e-/s'; disp = 'E14.7'; dim = '(10,10)'
     name = 'QUALITY'; format = 'J'; disp = 'B16.16'
-    name = 'POS_CORR1'; format = 'E'; unit = 'pixel'; disp = 'E14.7'
-    name = 'POS_CORR2'; format = 'E'; unit = 'pixel'; disp = 'E14.7'
-    name = 'FFI_FILE'; format = '38A'; unit = 'pixel'
+    name = 'POS_CORR1'; format = 'E'; unit = 'pix'; disp = 'E14.7'
+    name = 'POS_CORR2'; format = 'E'; unit = 'pix'; disp = 'E14.7'
+    name = 'FFI_FILE'; format = '38A'; unit = 'pix'
     name = 'TGT_X'; format = 'D'
     name = 'TGT_Y'; format = 'D'
     name = 'TGT_RA'; format = 'D'
@@ -948,16 +950,16 @@ No.    Name      Ver    Type      Cards   Dimensions   Format
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Create the subplot</span>
-<span class="n">fig</span><span class="p">,</span><span class="n">ax</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 
 <span class="c1"># Use the flux data to create the image</span>
-<span class="n">imgplot</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s1">'FLUX'</span><span class="p">])</span>
+<span class="n">imgplot</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s1">'FLUX'</span><span class="p">])</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="s1">'Flux (e-/s)'</span><span class="p">)</span>
 
 <span class="c1"># Add a title, units, and print RA/DEC</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">objname</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s1">'TUNIT1'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'RA: '</span><span class="p">,</span><span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">14</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'Dec: '</span><span class="p">,</span><span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">15</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'RA: '</span><span class="p">,</span> <span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">14</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Dec: '</span><span class="p">,</span> <span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">15</span><span class="p">])</span>
 </pre></div>
 </div>
 </div>
@@ -966,7 +968,7 @@ No.    Name      Ver    Type      Cards   Dimensions   Format
 Dec:  14.185532682182078
 </pre></div>
 </div>
-<img alt="../../../_images/8a99121ad7b6caf9ddf9acbcd43508777435aefd18061fbf826d75e2d9712487.png" src="../../../_images/8a99121ad7b6caf9ddf9acbcd43508777435aefd18061fbf826d75e2d9712487.png" />
+<img alt="../../../_images/f12efc54efc1f8300df1c744561d2be39f590ad0f0667a61b9903692ca50e2ba.png" src="../../../_images/f12efc54efc1f8300df1c744561d2be39f590ad0f0667a61b9903692ca50e2ba.png" />
 </div>
 </div>
 <p>Whoops! This doesn’t look right. Recall that Eleonora is not always in the TESS field of view; we must be looking at data from before the asteroid enters the sector.</p>
@@ -975,15 +977,15 @@ Dec:  14.185532682182078
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Let's use a parameter to set the row to 100.</span>
 <span class="c1"># How does the listed time change as a result?</span>
-<span class="n">i</span><span class="o">=</span><span class="mi">100</span>
+<span class="n">i</span> <span class="o">=</span> <span class="mi">100</span>
 
 <span class="c1"># As before, create the plot, add titles, print RA/Dec</span>
-<span class="n">fig</span><span class="p">,</span><span class="n">ax</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">imgplot</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="s1">'FLUX'</span><span class="p">])</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">imgplot</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="s1">'FLUX'</span><span class="p">])</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">()</span>
 <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">objname</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">header</span><span class="p">[</span><span class="s1">'TUNIT1'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'RA: '</span><span class="p">,</span><span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">14</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'Dec: '</span><span class="p">,</span><span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">15</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'RA: '</span><span class="p">,</span> <span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">14</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Dec: '</span><span class="p">,</span> <span class="n">hdulist</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">15</span><span class="p">])</span>
 </pre></div>
 </div>
 </div>
@@ -992,7 +994,7 @@ Dec:  14.185532682182078
 Dec:  14.509721420538407
 </pre></div>
 </div>
-<img alt="../../../_images/b7885e422fd6a43470d87e64d61e4544ba8c3db3d7b23fdde452ec8503f2da11.png" src="../../../_images/b7885e422fd6a43470d87e64d61e4544ba8c3db3d7b23fdde452ec8503f2da11.png" />
+<img alt="../../../_images/2a5e7e940e7148f5323b7cc25a9ee9a8cb39d0de0431bdf9d6288a3d09263932.png" src="../../../_images/2a5e7e940e7148f5323b7cc25a9ee9a8cb39d0de0431bdf9d6288a3d09263932.png" />
 </div>
 </div>
 <p>Now we see our target. Remember, we thought the asteroid would not be in the field of view the whole time; we now see that the target started out of the frame and moved in. Notice that roughly two days have elapsed and the target has moved to a different RA and Dec.</p>
@@ -1004,23 +1006,16 @@ Dec:  14.509721420538407
 <p>Though <code class="docutils literal notranslate"><span class="pre">lightkurve</span></code> has a <code class="docutils literal notranslate"><span class="pre">search_tesscut</span></code> function, it does not yet work for moving targets.</p>
 <section id="loading-a-moving-target">
 <h3>Loading a Moving Target<a class="headerlink" href="#loading-a-moving-target" title="Link to this heading">#</a></h3>
-<p>We’ll need to save these .fits files locally to load them as Target Pixel Files into <code class="docutils literal notranslate"><span class="pre">lightkurve</span></code>. In a later exercise, you’ll confirm that the files we write are the same as those from the <a class="reference external" href="https://mast.stsci.edu/tesscut/">TESSCut</a> tool in a web browser.</p>
+<p>We now need to load these cutouts as Target Pixel Files into <code class="docutils literal notranslate"><span class="pre">lightcurve</span></code>, and collect all the sectors together into a <code class="docutils literal notranslate"><span class="pre">TargetPixelFileCollection</span></code> object; basically, a list of target pixel file (TPF) objects.</p>
+<p>Here we directly load each in-memory HDU as <code class="docutils literal notranslate"><span class="pre">TessTargetPixelFile</span></code> objects.</p>
+<p>(Alternatively, filepaths can be specified to load stored <code class="docutils literal notranslate"><span class="pre">.fits</span></code> files as <code class="docutils literal notranslate"><span class="pre">TessTargetPixelFile</span></code> objects).</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">nsectors</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">hdulist</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nsectors</span><span class="p">):</span> 
-    <span class="n">hdulist</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">writeto</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">objname</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">.fits"</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</pre></div>
-</div>
-</div>
-</div>
-<p>Now, we’ll load each .fits file in as a <code class="docutils literal notranslate"><span class="pre">TessTargetPixelFile</span></code> object and collect all the sectors together into a <code class="docutils literal notranslate"><span class="pre">TargetPixelFileCollection</span></code> object; basically, a list of target pixel file (TPF) objects.</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nsectors</span><span class="p">):</span>
-    <span class="n">tpf</span> <span class="o">=</span> <span class="n">lk</span><span class="o">.</span><span class="n">TessTargetPixelFile</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">objname</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">.fits"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">i</span><span class="o">==</span><span class="mi">0</span><span class="p">:</span> 
-        <span class="n">tpfc</span><span class="o">=</span><span class="n">lk</span><span class="o">.</span><span class="n">TargetPixelFileCollection</span><span class="p">([</span><span class="n">tpf</span><span class="p">])</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">nsectors</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">hdulist</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nsectors</span><span class="p">):</span>
+    <span class="n">tpf</span> <span class="o">=</span> <span class="n">lk</span><span class="o">.</span><span class="n">TessTargetPixelFile</span><span class="p">(</span><span class="n">hdulist</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span> 
+        <span class="n">tpfc</span> <span class="o">=</span> <span class="n">lk</span><span class="o">.</span><span class="n">TargetPixelFileCollection</span><span class="p">([</span><span class="n">tpf</span><span class="p">])</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">tpfc</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tpf</span><span class="p">)</span>
 </pre></div>
@@ -1030,11 +1025,13 @@ Dec:  14.509721420538407
 </section>
 <section id="create-an-interactive-light-curve">
 <h3>Create an Interactive Light Curve<a class="headerlink" href="#create-an-interactive-light-curve" title="Link to this heading">#</a></h3>
-<p>For one TPF at a time, we can use the <code class="docutils literal notranslate"><span class="pre">interact</span></code> feature of <code class="docutils literal notranslate"><span class="pre">lightkurve</span></code> to easily view a light curve (on the left) as a function of time. On the right, we’ll see the 10x10 image of Eleonora, overlaid with the aperture mask used for the aperture photometry that produced the light curve. You can view the <a class="reference external" href="https://docs.lightkurve.org/tutorials/1-getting-started/interactively-inspecting-data.html">Interactively inspecting Target Pixel Files</a> tutorial to learn about more of the features of <code class="docutils literal notranslate"><span class="pre">interact</span></code> such as how to choose a custom aperture mask or change the screen stretch.</p>
+<p>For one TPF at a time, we can use the <code class="docutils literal notranslate"><span class="pre">interact</span></code> feature of <code class="docutils literal notranslate"><span class="pre">lightkurve</span></code> to easily view a light curve (on the left) as a function of time. On the right, we’ll see the 10x10 image of Eleonora, overlaid with the aperture mask used for the aperture photometry that produced the light curve. You can view the <a class="reference external" href="https://lightkurve.github.io/lightkurve/tutorials/1-getting-started/interactively-inspecting-data.html">Interactively inspecting Target Pixel Files</a> tutorial to learn about more of the features of <code class="docutils literal notranslate"><span class="pre">interact</span></code> such as how to choose a custom aperture mask or change the screen stretch.</p>
 <p>Let’s view the second sector observed by TESS. Try clicking and dragging the “Cadence Number” bar to see how Eleonora moves through the field of view. Can you tell that it is rotating every few hours?</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">tpfc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">interact</span><span class="p">()</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Note: the exported_filename keyword must be manually passed for in-memory HDUs </span>
+<span class="c1"># that are returned by Tesscut, to avoid errors with the `interact()` widget call.</span>
+<span class="n">tpfc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">interact</span><span class="p">(</span><span class="n">exported_filename</span><span class="o">=</span><span class="n">tpfc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">hdu</span><span class="o">.</span><span class="n">filename</span><span class="p">)</span> 
 </pre></div>
 </div>
 </div>
@@ -1310,7 +1307,7 @@ const JS_MIME_TYPE = 'application/javascript';
     document.body.appendChild(element);
   }
 
-  const js_urls = ["https://cdn.bokeh.org/bokeh/release/bokeh-3.9.2.min.js", "https://cdn.bokeh.org/bokeh/release/bokeh-gl-3.9.2.min.js", "https://cdn.bokeh.org/bokeh/release/bokeh-widgets-3.9.2.min.js", "https://cdn.bokeh.org/bokeh/release/bokeh-tables-3.9.2.min.js", "https://cdn.bokeh.org/bokeh/release/bokeh-mathjax-3.9.2.min.js"];
+  const js_urls = ["https://cdn.bokeh.org/bokeh/release/bokeh-3.10.2.min.js", "https://cdn.bokeh.org/bokeh/release/bokeh-gl-3.10.2.min.js", "https://cdn.bokeh.org/bokeh/release/bokeh-widgets-3.10.2.min.js", "https://cdn.bokeh.org/bokeh/release/bokeh-tables-3.10.2.min.js", "https://cdn.bokeh.org/bokeh/release/bokeh-mathjax-3.10.2.min.js"];
   const css_urls = [];
 
   const inline_js = [    function(Bokeh) {
@@ -1348,11 +1345,11 @@ function(Bokeh) {
       run_inline_js();
     });
   }
-}(window));</script><div class="output text_html"><script id="c2927ec1-1b24-4ba0-95b4-56188e9c1b0c">
+}(window));</script><div class="output text_html"><script id="f12a7e9c-7ac7-42cf-bd5e-5a2deab1af81">
   (function() {
     const xhr = new XMLHttpRequest()
     xhr.responseType = 'blob';
-    xhr.open('GET', "http://localhost:33133/autoload.js?bokeh-autoload-element=c2927ec1-1b24-4ba0-95b4-56188e9c1b0c&bokeh-absolute-url=http://localhost:33133&resources=none", true);
+    xhr.open('GET', "http://localhost:33199/autoload.js?bokeh-autoload-element=f12a7e9c-7ac7-42cf-bd5e-5a2deab1af81&bokeh-absolute-url=http://localhost:33199&resources=none", true);
     xhr.withCredentials = false;
     xhr.onload = function (event) {
       const script = document.createElement('script');
@@ -1426,9 +1423,9 @@ function(Bokeh) {
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">nsectors</span><span class="p">):</span>
-    <span class="n">lc</span><span class="o">=</span><span class="n">tpfc</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">to_lightcurve</span><span class="p">()</span>
-    <span class="k">if</span> <span class="n">i</span><span class="o">==</span><span class="mi">0</span><span class="p">:</span> 
-        <span class="n">lcc</span><span class="o">=</span><span class="n">lk</span><span class="o">.</span><span class="n">LightCurveCollection</span><span class="p">([</span><span class="n">lc</span><span class="p">])</span>
+    <span class="n">lc</span> <span class="o">=</span> <span class="n">tpfc</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">to_lightcurve</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span> 
+        <span class="n">lcc</span> <span class="o">=</span> <span class="n">lk</span><span class="o">.</span><span class="n">LightCurveCollection</span><span class="p">([</span><span class="n">lc</span><span class="p">])</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">lcc</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">lc</span><span class="p">)</span>
 </pre></div>
@@ -1438,8 +1435,8 @@ function(Bokeh) {
 <p>Based on the <code class="docutils literal notranslate"><span class="pre">interact</span></code> screen above, the second lightkurve should be truncated for all rows before cadence number 59. In an exercise below, you can confirm for yourself that we should truncate the first lightkurve after cadence number 293.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">lcc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">=</span><span class="n">lcc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">truncate</span><span class="p">(</span><span class="n">after</span><span class="o">=</span><span class="mi">293</span><span class="p">,</span><span class="n">column</span><span class="o">=</span><span class="s1">'cadenceno'</span><span class="p">)</span>
-<span class="n">lcc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">=</span><span class="n">lcc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">truncate</span><span class="p">(</span><span class="n">before</span><span class="o">=</span><span class="mi">59</span><span class="p">,</span><span class="n">column</span><span class="o">=</span><span class="s1">'cadenceno'</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">lcc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">lcc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">truncate</span><span class="p">(</span><span class="n">after</span><span class="o">=</span><span class="mi">293</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="s1">'cadenceno'</span><span class="p">)</span>
+<span class="n">lcc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">lcc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">truncate</span><span class="p">(</span><span class="n">before</span><span class="o">=</span><span class="mi">59</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="s1">'cadenceno'</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -1451,7 +1448,7 @@ function(Bokeh) {
 <p>In this case, we can use <code class="docutils literal notranslate"><span class="pre">remove_outliers</span></code> to remove fluxes greater than 2 standard deviations from the median. In a later exercise, you can confirm that this does not modify the rest of the periodic fluctuation of the light curve.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">lcc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">=</span><span class="n">lcc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">remove_outliers</span><span class="p">(</span><span class="n">sigma_upper</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">lcc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">lcc</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">remove_outliers</span><span class="p">(</span><span class="n">sigma_upper</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -1471,14 +1468,14 @@ function(Bokeh) {
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;Axes: xlabel='Time - 2457000 [BTJD days]', ylabel='Flux [$\\mathrm{e^{-}\\,s^{-1}}$]'&gt;
 </pre></div>
 </div>
-<img alt="../../../_images/abcdc2a97c593e80ea252d3624ed65063991ee0c47ba7850531e8b3b7daca0e2.png" src="../../../_images/abcdc2a97c593e80ea252d3624ed65063991ee0c47ba7850531e8b3b7daca0e2.png" />
+<img alt="../../../_images/3b10942286f56a8b0a5bd5f81ba70481c6ad2f88c653a75d9a2c7225d9fd50b3.png" src="../../../_images/3b10942286f56a8b0a5bd5f81ba70481c6ad2f88c653a75d9a2c7225d9fd50b3.png" />
 </div>
 </div>
 <p>Admittedly, this view is not very helpful because of the large gap in time between observations of Eleonora. However, this time gap is important because it explains the difference in mean flux values between the two observations. Eleonora must have either been farther away from us during the first sector (and hence, dimmer) <em>or</em> possibly in a dimmer phase due to its position from us relative to the sun.</p>
 <p>Still, having more data will help confirm the periodic nature of the flux variation, and hence, the period of the rotation of the asteroid. So, we should still stitch these together to create one light curve. In an exercse, you can investigate if this affects the rotation period.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">lc_stitched</span><span class="o">=</span><span class="n">lcc</span><span class="o">.</span><span class="n">stitch</span><span class="p">()</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">lc_stitched</span> <span class="o">=</span> <span class="n">lcc</span><span class="o">.</span><span class="n">stitch</span><span class="p">()</span>
 <span class="n">lc_stitched</span><span class="o">.</span><span class="n">plot</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -1487,7 +1484,7 @@ function(Bokeh) {
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;Axes: xlabel='Time - 2457000 [BTJD days]', ylabel='Normalized Flux'&gt;
 </pre></div>
 </div>
-<img alt="../../../_images/187ab1c75c554cb0117c72dfc5a3db48419dc522a6e830aaed680ecb14ccca04.png" src="../../../_images/187ab1c75c554cb0117c72dfc5a3db48419dc522a6e830aaed680ecb14ccca04.png" />
+<img alt="../../../_images/0eeef4c378537c1c702b331b34417444355f4d67eaca5e778d0e74c9d67d1889.png" src="../../../_images/0eeef4c378537c1c702b331b34417444355f4d67eaca5e778d0e74c9d67d1889.png" />
 </div>
 </div>
 <p><a id="period"></a></p>
@@ -1495,10 +1492,10 @@ function(Bokeh) {
 </section>
 <section id="finding-the-rotation-period-from-periodogram">
 <h2>Finding the Rotation Period from Periodogram<a class="headerlink" href="#finding-the-rotation-period-from-periodogram" title="Link to this heading">#</a></h2>
-<p>Next, we’ll create the periodogram of this stitched light curve. More information can be found in the lightkurve documentation: <a class="reference external" href="https://docs.lightkurve.org/tutorials/1-getting-started/what-are-periodogram-objects.html">What are Periodogram objects?</a></p>
+<p>Next, we’ll create the periodogram of this stitched light curve. More information can be found in the lightkurve documentation: <a class="reference external" href="https://lightkurve.github.io/lightkurve/tutorials/1-getting-started/what-are-periodogram-objects.html">What are Periodogram objects?</a></p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pg</span><span class="o">=</span><span class="n">lc_stitched</span><span class="o">.</span><span class="n">to_periodogram</span><span class="p">()</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">pg</span> <span class="o">=</span> <span class="n">lc_stitched</span><span class="o">.</span><span class="n">to_periodogram</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
@@ -1513,7 +1510,7 @@ function(Bokeh) {
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;Axes: xlabel='Frequency [$\\mathrm{\\frac{1}{d}}$]', ylabel='Power'&gt;
 </pre></div>
 </div>
-<img alt="../../../_images/5ff49c82082e6ae4f42ae133cf7178f0977940fc209b7325b1fcf7bdbfd4ab2f.png" src="../../../_images/5ff49c82082e6ae4f42ae133cf7178f0977940fc209b7325b1fcf7bdbfd4ab2f.png" />
+<img alt="../../../_images/16b8ea8b9f4c3013a139c2b072a8bb2994202bada3db8195014268a0f9e3ec24.png" src="../../../_images/16b8ea8b9f4c3013a139c2b072a8bb2994202bada3db8195014268a0f9e3ec24.png" />
 </div>
 </div>
 <p>There is clearly a frequency around 11 d<sup>-1</sup> found with maximum power. That corresponds to a period of:</p>
@@ -1551,7 +1548,7 @@ function(Bokeh) {
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;Axes: xlabel='Phase [JD]', ylabel='Normalized Flux'&gt;
 </pre></div>
 </div>
-<img alt="../../../_images/a6da54ddc2b3676750d239dd5940d55dd5c7f377077a1cf5f100fb35b69ff7f3.png" src="../../../_images/a6da54ddc2b3676750d239dd5940d55dd5c7f377077a1cf5f100fb35b69ff7f3.png" />
+<img alt="../../../_images/3b8125d852fb05072f9cd282732149a0aff151ad7cad819da60d548ef2eca19c.png" src="../../../_images/3b8125d852fb05072f9cd282732149a0aff151ad7cad819da60d548ef2eca19c.png" />
 </div>
 </div>
 <p>There appear to be two separate light curves: one with higher variation from the normalized flux, and one with lower variation. These correspond, respectively, to the first and second sectors, where the mean brightness of the asteroid was notably different. We can confirm this by examining each folded light curve separately.</p>
@@ -1566,8 +1563,8 @@ function(Bokeh) {
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;Axes: xlabel='Phase [JD]', ylabel='Flux [$\\mathrm{e^{-}\\,s^{-1}}$]'&gt;
 </pre></div>
 </div>
-<img alt="../../../_images/36df8306a872c35a23a2847f680b11a4417723a57f6f6069ab35321d7fc07c25.png" src="../../../_images/36df8306a872c35a23a2847f680b11a4417723a57f6f6069ab35321d7fc07c25.png" />
-<img alt="../../../_images/2e0310b665666bee28b211176b108c83740ab0f54ed968ef959207fa36af1456.png" src="../../../_images/2e0310b665666bee28b211176b108c83740ab0f54ed968ef959207fa36af1456.png" />
+<img alt="../../../_images/39d95af3e0b7c7925936d15478563c667e59f3317db13920f23c307c2e8c96bc.png" src="../../../_images/39d95af3e0b7c7925936d15478563c667e59f3317db13920f23c307c2e8c96bc.png" />
+<img alt="../../../_images/2303a0ed781db242517a5944754a3d8ed530b3f1442e49b8bea71a71c9cd7726.png" src="../../../_images/2303a0ed781db242517a5944754a3d8ed530b3f1442e49b8bea71a71c9cd7726.png" />
 </div>
 </div>
 <p>The folded light curve for the second sector looks a little suspicious because the same point in the phase (around 0.02) seems to show two different levels of flux. <a class="reference external" href="https://ui.adsabs.harvard.edu/abs/2020ApJS..247...26P/abstract">Pál et al. 2020</a>, found a rotation period of 4.27735 hours; their period is almost a perfectly integer multiple of ours (times 2), which is known as a harmonic. Their period corresponds to second highest peak in our periodogram. We can view the difference this makes by looking at the folded light curve with our period times two:</p>
@@ -1582,8 +1579,8 @@ function(Bokeh) {
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>&lt;Axes: xlabel='Phase [JD]', ylabel='Flux [$\\mathrm{e^{-}\\,s^{-1}}$]'&gt;
 </pre></div>
 </div>
-<img alt="../../../_images/876a26e1dcc7cadffc45c6fbc100b9f5d161eeb9488b231cbb296f4b35f026bc.png" src="../../../_images/876a26e1dcc7cadffc45c6fbc100b9f5d161eeb9488b231cbb296f4b35f026bc.png" />
-<img alt="../../../_images/5af24d76b45a483e9aabec43eea31e78b01e363da772612a071c87de769172f9.png" src="../../../_images/5af24d76b45a483e9aabec43eea31e78b01e363da772612a071c87de769172f9.png" />
+<img alt="../../../_images/2a3905c104f8559077ce1692ed268667d93633850a62e206f91a26ead588e1b6.png" src="../../../_images/2a3905c104f8559077ce1692ed268667d93633850a62e206f91a26ead588e1b6.png" />
+<img alt="../../../_images/9a24cdc3195cca936a65d05c4e9023c325b4859c90438e7c25a55139612d146a.png" src="../../../_images/9a24cdc3195cca936a65d05c4e9023c325b4859c90438e7c25a55139612d146a.png" />
 </div>
 </div>
 <p>The accepted period (the second one we viewed) produced better folded light curves. It’s possible that our result was off by a factor of two due to a kind of symmetry in the asteroid. A more easily understandable example of this would be an eclipsing binary system; if the stars are a similar size, we will measure the period as being half of the true value. Dips of similar sizes might be counted as <em>the same</em> transit when they are in reality two distinct transits, which is likely what happened above. See the somewhat rudimentary diagram below for a visual explanation.</p>
@@ -1595,9 +1592,8 @@ function(Bokeh) {
 </section>
 <section id="exercises">
 <h2>Exercises<a class="headerlink" href="#exercises" title="Link to this heading">#</a></h2>
-<ol class="arabic simple">
-<li><p>Confirm that the first light curve in our hdulist should be truncated after cadence number 293.</p></li>
-</ol>
+<section id="confirm-that-the-first-light-curve-in-our-hdulist-should-be-truncated-after-cadence-number-293">
+<h3>1. Confirm that the first light curve in our hdulist should be truncated after cadence number 293.<a class="headerlink" href="#confirm-that-the-first-light-curve-in-our-hdulist-should-be-truncated-after-cadence-number-293" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Place for code for Exercise 1</span>
@@ -1605,9 +1601,10 @@ function(Bokeh) {
 </div>
 </div>
 </div>
-<ol class="arabic simple" start="2">
-<li><p>Confirm that using a <code class="docutils literal notranslate"><span class="pre">remove_outlier</span></code> cutoff of <code class="docutils literal notranslate"><span class="pre">sigma_upper=2</span></code> did not affect the other cadences of the light curve for the second sector. At this point in the tutorial, the second sector’s original light curve is still saved under the variable name <code class="docutils literal notranslate"><span class="pre">lc</span></code>; plot a graph of its time vs. flux columns and then overplot our sigma-clipped time and flux columns. Hint: You’ll need to <a class="reference external" href="https://docs.astropy.org/en/stable/visualization/matplotlib_integration.html#plotting-times">load <code class="docutils literal notranslate"><span class="pre">time_support()</span></code> first</a> in order to use the time column in matplotlib.</p></li>
-</ol>
+</section>
+<section id="confirm-that-using-a-remove-outlier-cutoff-of-sigma-upper-2-did-not-affect-the-other-cadences-of-the-light-curve-for-the-second-sector">
+<h3>2. Confirm that using a <code class="docutils literal notranslate"><span class="pre">remove_outlier</span></code> cutoff of <code class="docutils literal notranslate"><span class="pre">sigma_upper=2</span></code> did not affect the other cadences of the light curve for the second sector.<a class="headerlink" href="#confirm-that-using-a-remove-outlier-cutoff-of-sigma-upper-2-did-not-affect-the-other-cadences-of-the-light-curve-for-the-second-sector" title="Link to this heading">#</a></h3>
+<p>At this point in the tutorial, the second sector’s original light curve is still saved under the variable name <code class="docutils literal notranslate"><span class="pre">lc</span></code>; plot a graph of its time vs. flux columns and then overplot our sigma-clipped time and flux columns. Hint: You’ll need to <a class="reference external" href="https://docs.astropy.org/en/stable/visualization/matplotlib_integration.html#plotting-times">load <code class="docutils literal notranslate"><span class="pre">time_support()</span></code> first</a> in order to use the time column in matplotlib.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Place for code for Exercise 2</span>
@@ -1615,9 +1612,9 @@ function(Bokeh) {
 </div>
 </div>
 </div>
-<ol class="arabic simple" start="3">
-<li><p>Determine if the rotation period returned by <code class="docutils literal notranslate"><span class="pre">lightkurve</span></code> is different when using only one sector’s light curve at a time.</p></li>
-</ol>
+</section>
+<section id="determine-if-the-rotation-period-returned-by-lightkurve-is-different-when-using-only-one-sector-s-light-curve-at-a-time">
+<h3>3. Determine if the rotation period returned by <code class="docutils literal notranslate"><span class="pre">lightkurve</span></code> is different when using only one sector’s light curve at a time.<a class="headerlink" href="#determine-if-the-rotation-period-returned-by-lightkurve-is-different-when-using-only-one-sector-s-light-curve-at-a-time" title="Link to this heading">#</a></h3>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Place for code for Exercise 3</span>
@@ -1625,9 +1622,21 @@ function(Bokeh) {
 </div>
 </div>
 </div>
-<ol class="arabic simple" start="4">
-<li><p>Try recreating the procedure above to find the rotation period for a fainter (higher magnitude) small body from <a class="reference external" href="https://ui.adsabs.harvard.edu/abs/2020ApJS..247...26P/abstract">Pál et al. 2020</a> such as Hippodamia. What issues do you encounter in this case?</p></li>
-</ol>
+</section>
+<section id="try-recreating-the-procedure-above-to-find-the-rotation-period-for-a-fainter-higher-magnitude-small-body-from-pal-et-al-2020-such-as-hippodamia">
+<h3>4. Try recreating the procedure above to find the rotation period for a fainter (higher magnitude) small body from <a class="reference external" href="https://ui.adsabs.harvard.edu/abs/2020ApJS..247...26P/abstract">Pál et al. 2020</a> such as Hippodamia.<a class="headerlink" href="#try-recreating-the-procedure-above-to-find-the-rotation-period-for-a-fainter-higher-magnitude-small-body-from-pal-et-al-2020-such-as-hippodamia" title="Link to this heading">#</a></h3>
+<p>What issues do you encounter in this case?</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Place for code for Exercise 4</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="use-astroquery-s-minor-planet-center-queries-mpc-get-ephemeris-feature-to-investigate-why-the-median-flux-for-the-first-sector-s-observations-is-lower-than-for-the-second-sector-s-observations">
+<h3>5. Use <a class="reference external" href="https://astroquery.readthedocs.io/en/latest/mpc/mpc.html?highlight=mpc#ephemerides">astroquery’s Minor Planet Center Queries (MPC)</a> <code class="docutils literal notranslate"><span class="pre">get_ephemeris</span></code> feature to investigate why the median flux for the first sector’s observations is lower than for the second sector’s observations.<a class="headerlink" href="#use-astroquery-s-minor-planet-center-queries-mpc-get-ephemeris-feature-to-investigate-why-the-median-flux-for-the-first-sector-s-observations-is-lower-than-for-the-second-sector-s-observations" title="Link to this heading">#</a></h3>
+<p>The times of each cadence are in the light curve’s <code class="docutils literal notranslate"><span class="pre">time</span></code> column.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Place for code for Exercise 5</span>
@@ -1635,16 +1644,7 @@ function(Bokeh) {
 </div>
 </div>
 </div>
-<ol class="arabic simple" start="5">
-<li><p>Use <a class="reference external" href="https://astroquery.readthedocs.io/en/latest/mpc/mpc.html?highlight=mpc#ephemerides">astroquery’s Minor Planet Center Queries (MPC)</a> <code class="docutils literal notranslate"><span class="pre">get_ephemeris</span></code> feature to investigate why the median flux for the first sector’s observations is lower than for the second sector’s observations. The times of each cadence are in the light curve’s <code class="docutils literal notranslate"><span class="pre">time</span></code> column.</p></li>
-</ol>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Place for code for Exercise 6</span>
-</pre></div>
-</div>
-</div>
-</div>
+</section>
 </section>
 <section id="citations">
 <h2>Citations<a class="headerlink" href="#citations" title="Link to this heading">#</a></h2>
@@ -1652,7 +1652,7 @@ function(Bokeh) {
 authors. Follow these links for more information about citations:</p>
 <ul class="simple">
 <li><p><a class="reference external" href="https://www.astropy.org/acknowledging.html">Citing <code class="docutils literal notranslate"><span class="pre">astropy</span></code></a></p></li>
-<li><p><a class="reference external" href="http://docs.lightkurve.org/about/citing.html">Citing <code class="docutils literal notranslate"><span class="pre">lightkurve</span></code></a></p></li>
+<li><p><a class="reference external" href="https://lightkurve.github.io/lightkurve/about/citing.html">Citing <code class="docutils literal notranslate"><span class="pre">lightkurve</span></code></a></p></li>
 <li><p>Cite <a class="reference external" href="https://ui.adsabs.harvard.edu/abs/2019ascl.soft05007B/abstract">Brasseur et al. 2019</a> for TESScut</p></li>
 </ul>
 </section>
@@ -1660,10 +1660,10 @@ authors. Follow these links for more information about citations:</p>
 <h2>About this Notebook<a class="headerlink" href="#about-this-notebook" title="Link to this heading">#</a></h2>
 <p><strong>Author:</strong> Julia Kamenetzky<br>
 <strong>Keywords:</strong> TESS, asteroid, lighkurve<br>
-<strong>Last Updated:</strong>  Apr 2023</p>
+<strong>Last Updated:</strong>  Dec 2026</p>
 <hr class="docutils" />
 <p><a class="reference internal" href="#top"><span class="xref myst">Top of Page</span></a>
-<a class="reference internal" href="https://raw.githubusercontent.com/spacetelescope/notebooks/master/assets/stsci_pri_combo_mark_horizonal_white_bkgd.png"><img alt="Space Telescope Logo" src="https://raw.githubusercontent.com/spacetelescope/notebooks/master/assets/stsci_pri_combo_mark_horizonal_white_bkgd.png" style="width: 200px;" /></a></p>
+<a class="reference internal" href="https://raw.githubusercontent.com/spacetelescope/style-guides/master/guides/images/stsci-logo.png"><img alt="Space Telescope Logo" src="https://raw.githubusercontent.com/spacetelescope/style-guides/master/guides/images/stsci-logo.png" style="width: 200px;" /></a></p>
 </section>
 </section>
 
@@ -1755,7 +1755,14 @@ authors. Follow these links for more information about citations:</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#finding-the-rotation-period-from-periodogram">Finding the Rotation Period from Periodogram</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercises">Exercises</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exercises">Exercises</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#confirm-that-the-first-light-curve-in-our-hdulist-should-be-truncated-after-cadence-number-293">1. Confirm that the first light curve in our hdulist should be truncated after cadence number 293.</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#confirm-that-using-a-remove-outlier-cutoff-of-sigma-upper-2-did-not-affect-the-other-cadences-of-the-light-curve-for-the-second-sector">2. Confirm that using a <code class="docutils literal notranslate"><span class="pre">remove_outlier</span></code> cutoff of <code class="docutils literal notranslate"><span class="pre">sigma_upper=2</span></code> did not affect the other cadences of the light curve for the second sector.</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#determine-if-the-rotation-period-returned-by-lightkurve-is-different-when-using-only-one-sector-s-light-curve-at-a-time">3. Determine if the rotation period returned by <code class="docutils literal notranslate"><span class="pre">lightkurve</span></code> is different when using only one sector’s light curve at a time.</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#try-recreating-the-procedure-above-to-find-the-rotation-period-for-a-fainter-higher-magnitude-small-body-from-pal-et-al-2020-such-as-hippodamia">4. Try recreating the procedure above to find the rotation period for a fainter (higher magnitude) small body from Pál et al. 2020 such as Hippodamia.</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#use-astroquery-s-minor-planet-center-queries-mpc-get-ephemeris-feature-to-investigate-why-the-median-flux-for-the-first-sector-s-observations-is-lower-than-for-the-second-sector-s-observations">5. Use astroquery’s Minor Planet Center Queries (MPC) <code class="docutils literal notranslate"><span class="pre">get_ephemeris</span></code> feature to investigate why the median flux for the first sector’s observations is lower than for the second sector’s observations.</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#citations">Citations</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#about-this-notebook">About this Notebook</a></li>
 </ul>
