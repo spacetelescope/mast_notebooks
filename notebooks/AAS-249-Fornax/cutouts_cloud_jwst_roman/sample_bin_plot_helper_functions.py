@@ -1,6 +1,6 @@
 """
-Helper funtions to obtained a random sample from a property binning,
-and to plot RGB images from cutouts
+Helper funtions to obtain a random sample from a property binning,
+and to plot RGB images from cutouts.
 """
 
 import copy
@@ -14,16 +14,71 @@ def get_binned_random_sample_x_y(
     cat,  # Catalog as a Table
     key_x=None,  # x axis catalog column name
     key_y=None,  # y axis catalog column name
-    x_bin_limits=[18, 26],  # x bin limits
+    x_bin_limits=(18, 26),  # x bin limits
     x_n_bins=9,  # Number of x bins
-    y_bin_limits=[0.05, 1],  # y bin limits, in arcsec
+    y_bin_limits=(0.05, 1),  # y bin limits, in arcsec
     y_n_bins=9,  # Number of y bins
     y_bin_log=True,  # Use log for y bins
     random_seed=42,  # Random number generator seed for reproducibility
 ):
     """
-    Function to bin & random sample over magnitude, size
+    Function to bin and randomly sample a set of objects
+    over the specified x and y properties.
+
+    Parameters
+    ----------
+    cat : `astropy.table.Table`
+        Input catalog for binning and random sampling.
+
+    key_x : str
+        Column name of cat, for the values to use for the x bins.
+
+    key_y : str
+        Column name of cat, for the values to use for the y bins.
+
+    x_bin_limits : list-like
+        Limits for the x bins. Default: (18, 26).
+
+    x_n_bins : int
+        Number of x bins. Default: 9.
+
+    y_bin_limits : list-like
+        Limits for the y bins. Default: (0.05, 1).
+
+    y_n_bins : int
+        Number of y bins. Default: 9.
+
+    y_bin_log : bool
+        Option to use logarithmic spacing for y bins or not.
+        Default: True (i.e., use logarithmic bin spacing).
+
+    random_seed : int
+        Random number generator seed, for reproducibility.
+        Default: 42.
+
+    Returns
+    -------
+    sample_inds : list
+        Indices of the randomly-drawn sample for bins that
+        contain objects from the input catalog.
+
+    x_bins : list
+        List of x bin boundaries (with length x_n_bins + 1).
+
+    y_bins : list
+        List of y bin boundaries (with length y_n_bins + 1).
+
+    inds_nodata : list
+        List of the original list positional indices for
+        bins that do not contain any objects from the input catalog.
+
     """
+
+    if key_x is None:
+        raise ValueError("'key_x' must be set!")
+    if key_y is None:
+        raise ValueError("'key_y' must be set!")
+
     # Define mag, size bin boundaries:
     x_bins = np.linspace(*x_bin_limits, num=x_n_bins + 1)
     if y_bin_log:
@@ -65,8 +120,26 @@ def get_binned_random_sample_x_y(
         """
         Helper function to get array of indices
         within the original list with, without actual catalog entries
+
+        Parameters
+        ----------
+        sample_inds : list
+            List of randomly-drawn indices from a table,
+            over a set of bins. This list contains None
+            for bins that do not contain any objects.
+
+        Returns
+        -------
+        sample_inds_trim : list
+            List containing indices with None entries removed.
+
+        inds_nodata : list
+            List containing positional indices (within the original list)
+            for where the original indices were None.
+            If no None values in the original list, this list is empty.
+
         """
-        # sample_inds can contain none.
+        # sample_inds can contain None.
         # Get lookup list of indices in original list sample_inds
         # that have values or are None:
         sample_inds_trim = [ind for ind in sample_inds if ind is not None]
@@ -83,7 +156,37 @@ def get_binned_random_sample_x_y(
 
 
 def reconstruct_with_data_nodata(cutouts, inds_nodata, labels=None):
-    """Function to reconstruct cutouts list with missing indices"""
+    """
+    Function to reconstruct cutouts list with missing indices.
+    None is inserted into the cutouts list for bins with
+    no matching catalog entries.
+
+    If a list of labels is passed, None is also inserted into the
+    labels list for bins not containing any objects.
+
+    Parameters
+    ----------
+    cutouts : list-like
+        List of cutout images from bins containing data.
+
+    inds_nodata : list-like
+        List containing indices from the original bin-order
+        of bins (if any) that contained no objects.
+
+    labels : list-like, optional
+        List of labels from bins containing data.
+
+    Returns
+    -------
+    cutouts_reconstr : list
+        Reconstructed list of cutouts, with None inserted for
+        bins not containing any objects.
+
+    labels_reconstr : list, optional
+        If `labels` is set, returns a reconstructed list of
+        labels with None inserted for bins not containing any objects.
+
+    """
     # Add back in no-position (None) entries:
     if len(inds_nodata) == 0:
         return cutouts
@@ -102,25 +205,107 @@ def reconstruct_with_data_nodata(cutouts, inds_nodata, labels=None):
 
 def plot_rgbs(
     cutouts_list,
-    nrows=3,
-    ncols=4,
-    labels=None,
-    title=None,
     xbin_bounds=None,
     ybin_bounds=None,
     grid_xlabel=None,
     grid_ylabel=None,
+    nrows=3,
+    ncols=4,
+    labels=None,
+    title=None,
     Q=3,  # pylint: disable=C0103
     stretch=0.8,  # make_lupton_rgb values tuned for these examples
     l_pctl=1,  # Lower visualization scaling limit percentile
-    u_pctl=99,  # Lower visualization scaling limit percentile
+    u_pctl=99,  # Upper visualization scaling limit percentile
     ylog=True,  # Set y axis as log
 ):
     """
     Function to plot a grid of RGB color images,
     displaying the property bin boundaries on an outer axis
+
+    Parameters
+    ----------
+    cutouts_list : list-like
+        Reconstructed list of cutout images (with `None` entries
+        if there are no objects in that bin).
+
+    xbin_bounds : list-like
+        List of x-axis bin boundaries (edges),
+        with length one longer than the number of bins.
+
+    ybin_bounds : list-like
+        List of y-axis bin boundaries (edges),
+        with length one longer than the number of bins.
+
+    grid_xlabel : list-like
+        List of x-axis bin labels (the bin values),
+        with length equal to the number of bins.
+
+    grid_ylabel : list-like
+        List of y-axis bin labels (the bin values),
+        with length equal to the number of bins.
+
+    nrows : int, optional
+        Number of rows for axes grid. Default: 3.
+
+    ncols : int, optional
+        Number of columns for axes grid. Default: 4.
+
+    labels : list-like, optional
+        Cutout labels (of same length as cutouts_list).
+
+    title : str, optional
+        Plot title.
+
+    Q : float, optional
+        Asinh softening parameter for make_lupton_rgb()
+        RGB image scaling. See Astropy documentation (Notes).
+        Default: 3.
+
+    stretch : float, optional
+        Linear stretch for make_lupton_rgb() RGB image scaling.
+        See Astropy documentation (Notes).
+        Default: 0.8.
+
+    l_pctl : float, optional
+        Lower percentile of cutout values used to derived
+        cutout scaling interval lower limit.
+        Default: 1.
+
+    u_pctl : float, optional
+        Upper percentile of cutout values used to derived
+        cutout scaling interval upper limit.
+        Default: 99.
+
+    Returns
+    -------
+    f, axes, outer_ax : Figure, list of axes, outer axis
+        Matplotlib figure, list containing the cutout axes,
+        and the outer figure axis.
+
+    Notes
+    -----
+    Astropy documentation for make_lupton_rgb():
+    https://docs.astropy.org/en/stable/api/astropy.visualization.make_lupton_rgb.html
+
     """
-    # Create figure & axes
+
+    if xbin_bounds is None:
+        raise ValueError("'xbin_bounds' must be set!")
+    if ybin_bounds is None:
+        raise ValueError("'ybin_bounds' must be set!")
+    if grid_xlabel is None:
+        raise ValueError("'grid_xlabel' must be set!")
+    if grid_ylabel is None:
+        raise ValueError("'grid_ylabel' must be set!")
+
+    if labels is not None:
+        if len(labels) != len(cutouts_list):
+            raise ValueError(
+                "If set, 'labels' must have same length as 'cutouts_list'!"
+            )
+
+    # Create figure and axes
     scale = 1.5  # Inches scaling
     f = plt.figure(figsize=(scale * ncols, scale * nrows))
     if title is not None:
@@ -142,6 +327,20 @@ def plot_rgbs(
     # Helper functions to get images,
     # scaling limit intervals from the 3 bands:
     def get_imgs_list(cutouts):
+        """
+        Get the image 2d arrays out of a list of Cutout2D objects.
+
+        Parameters
+        ----------
+        cutouts : list-like
+            List of Cutout2D objects.
+            If cutouts is None (no objects in bin), returns None.
+
+        Returns
+        -------
+        cutouts_data : list
+            Image stored in Cutout2D.data for each cutout in the input list.
+        """
         # List of Cutout2D objects
         # Image stored in Cutout2D.data
         if cutouts is not None:
@@ -151,8 +350,33 @@ def plot_rgbs(
             return None
 
     def get_intervals(imgs, l_pctl, u_pctl):
+        """
+        Compute the minimum and maximum value intervals
+        for cutout images, using the lower and upper percentile
+        values within each image.
+
+        Parameters
+        ----------
+        imgs : list-like
+            List of images. None entries not permitted.
+
+        l_pctl : float
+            Lower percentile value.
+
+        u_pctl : float
+            Upper percentile value.
+
+        Returns
+        -------
+        intervals : list
+            List of ManualInterval instances with
+            vmin, vmax specified by the lower, upper
+            percentile values of each image, respectively.
+        """
         intervals = []
         for img in imgs:
+            if img is None:
+                raise ValueError("Input images cannot be None!")
             intervals.append(
                 ManualInterval(
                     vmin=np.nanpercentile(img, l_pctl),
@@ -174,9 +398,10 @@ def plot_rgbs(
             k = i * (len(xbin_bounds) - 1) + j
 
             if k < len(cutouts_list):
-                # Get multiband cutouts, plot intervals for one object
+                # Get multiband cutouts, calculate each band's
+                # percentile interval
                 imgs = get_imgs_list(cutouts_list[k])
-                if (imgs is not None) and np.all(imgs):
+                if (imgs is not None) and all(img is not None for img in imgs):
                     intervals = get_intervals(imgs, l_pctl, u_pctl)
 
                     # Make and display an RGB image from the 3 bands
@@ -200,7 +425,7 @@ def plot_rgbs(
             # Turn off axis ticks, labels
             axes[k_axis].set_axis_off()
 
-    # Set outer axis boundaries & tickss
+    # Set outer axis boundaries and ticks
     if xbin_bounds is not None:
         outer_ax.set_xticks(xbin_bounds)
         outer_ax.set_xlim([xbin_bounds[0], xbin_bounds[-1]])
